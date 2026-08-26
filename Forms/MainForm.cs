@@ -593,6 +593,34 @@ internal sealed class MainForm : Form
         UpdateStatusBar(files.Count);
     }
 
+    /// <summary>Starts an OS-level drag of the captured file(s) out of the app — dropping onto Explorer
+    /// copies the file, dropping onto a browser upload dropzone/Slack/Discord/email attaches it, same
+    /// as dragging a file out of Explorer itself. Drags the whole current selection if the dragged
+    /// thumbnail is part of it, otherwise just that one file.</summary>
+    private void BeginThumbnailDrag(Control source, string path)
+    {
+        var paths = (_selectedPaths.Contains(path) ? _selectedPaths : new HashSet<string> { path })
+            .Where(File.Exists).ToArray();
+        if (paths.Length == 0) return;
+
+        var data = new DataObject();
+        data.SetData(DataFormats.FileDrop, paths);
+
+        // Best-effort extra format so drop targets that only understand raw image data (rather than a
+        // file path) — some web canvases/editors — also accept a single-file drag.
+        if (paths.Length == 1)
+        {
+            try
+            {
+                using var img = Image.FromFile(paths[0]);
+                data.SetImage(new Bitmap(img));
+            }
+            catch { /* not readable as an image (e.g. some .gif consumers) — file-drop still works */ }
+        }
+
+        source.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Link);
+    }
+
     private Panel BuildThumbnailCard(string path)
     {
         var card = new Panel
@@ -650,7 +678,14 @@ internal sealed class MainForm : Form
             });
         };
 
-        void HandleSelectClick(MouseEventArgs e)
+        // Drag-start tracking for dragging the file out to another app (Explorer, a browser upload
+        // dropzone, Slack, etc.) via DoDragDrop. Plain-click selection on an item that's already part
+        // of the current multi-selection is deferred to MouseUp (only applied if no drag actually
+        // happened) so the whole selected group can be dragged together by grabbing any one thumbnail,
+        // instead of a click-down immediately collapsing the selection down to just that item.
+        Point? dragStartScreen = null;
+
+        void HandleMouseDown(MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Right)
             {
@@ -659,14 +694,36 @@ internal sealed class MainForm : Form
             }
             if (e.Button != MouseButtons.Left) return;
 
+            dragStartScreen = Cursor.Position;
+
             if (ModifierKeys.HasFlag(Keys.Shift) && _selectionAnchorPath != null) SelectRange(_selectionAnchorPath, path);
             else if (ModifierKeys.HasFlag(Keys.Control)) ToggleSelection(path);
-            else SelectOnly(path);
+            else if (!_selectedPaths.Contains(path)) SelectOnly(path);
         }
 
-        card.MouseDown += (_, e) => HandleSelectClick(e);
-        pictureBox.MouseDown += (_, e) => HandleSelectClick(e);
-        nameLabel.MouseDown += (_, e) => HandleSelectClick(e);
+        void HandleMouseMove(MouseEventArgs e)
+        {
+            if (dragStartScreen == null || e.Button != MouseButtons.Left) return;
+            var cur = Cursor.Position;
+            if (Math.Abs(cur.X - dragStartScreen.Value.X) < 4 && Math.Abs(cur.Y - dragStartScreen.Value.Y) < 4) return;
+
+            dragStartScreen = null;
+            BeginThumbnailDrag(card, path);
+        }
+
+        void HandleMouseUp(MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left || dragStartScreen == null) return;
+            dragStartScreen = null;
+            if (!ModifierKeys.HasFlag(Keys.Shift) && !ModifierKeys.HasFlag(Keys.Control)) SelectOnly(path);
+        }
+
+        foreach (var control in new Control[] { card, pictureBox, nameLabel })
+        {
+            control.MouseDown += (_, e) => HandleMouseDown(e);
+            control.MouseMove += (_, e) => HandleMouseMove(e);
+            control.MouseUp += (_, e) => HandleMouseUp(e);
+        }
 
         bool isGif = Path.GetExtension(path).Equals(".gif", StringComparison.OrdinalIgnoreCase);
 
@@ -695,7 +752,12 @@ internal sealed class MainForm : Form
             }
         }
 
-        var menu = new ContextMenuStrip();
+        var menu = new ContextMenuStrip
+        {
+            Renderer = new DarkMenuRenderer(),
+            BackColor = TerminalTheme.Surface1,
+            Font = new Font(MonoFont.FamilyName, 9f)
+        };
         menu.Items.Add(isGif ? "Play" : "Open in Editor", null, (_, _) => OpenFile());
         menu.Items.Add("Show in Explorer", null, (_, _) => Process.Start("explorer.exe", $"/select,\"{path}\""));
         menu.Items.Add("Copy Image", null, (_, _) =>
@@ -709,6 +771,10 @@ internal sealed class MainForm : Form
         });
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Delete", null, (_, _) => DeleteSelectedOrPath(path));
+        foreach (ToolStripItem item in menu.Items)
+        {
+            if (item is ToolStripMenuItem mi) mi.ForeColor = TerminalTheme.TextPrimary;
+        }
 
         card.ContextMenuStrip = menu;
         pictureBox.ContextMenuStrip = menu;
@@ -732,7 +798,7 @@ internal sealed class MainForm : Form
     private (Panel, TextBox folderBox, TextBox regionBox, TextBox fullscreenBox, TextBox gifBox) BuildSettingsPanel()
     {
         var root = new Panel { BackColor = TerminalTheme.Background, Dock = DockStyle.Fill };
-        var contentHost = new Panel { Dock = DockStyle.Fill, BackColor = TerminalTheme.Background };
+        var contentHost = new Panel { Dock = DockStyle.Fill, BackColor = TerminalTheme.Background, Padding = new Padding(24, 16, 20, 16) };
         var categoryNav = new FlowLayoutPanel
         {
             Dock = DockStyle.Left,
@@ -829,6 +895,63 @@ internal sealed class MainForm : Form
 
     private static Panel BuildSectionPanel() => new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = TerminalTheme.Background };
 
+    /// <summary>Owner-drawn checkbox (small square + accent checkmark) replacing the native
+    /// <see cref="CheckBox"/> — the native control's check glyph is rendered by the OS's visual
+    /// style rather than anything we set here, and was showing up as a plain white system box that
+    /// clashed with the dark theme (the same class of issue fixed for message-box text elsewhere).</summary>
+    private Panel BuildThemedCheckBox(string text, bool initialChecked, Action<bool> onChanged)
+    {
+        const int boxSize = 15;
+        const int gap = 8;
+        var font = new Font(MonoFont.FamilyName, 9f);
+        var textSize = TextRenderer.MeasureText(text, font);
+        var btn = new Panel
+        {
+            Size = new Size(boxSize + gap + textSize.Width, Math.Max(boxSize, textSize.Height) + 2),
+            Cursor = Cursors.Hand,
+            BackColor = Color.Transparent
+        };
+        bool isChecked = initialChecked;
+        bool hovered = false;
+
+        btn.Paint += (_, e) =>
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            int boxY = (btn.Height - boxSize) / 2;
+            var boxRect = new Rectangle(0, boxY, boxSize, boxSize);
+
+            using var boxBg = new SolidBrush(isChecked ? TerminalTheme.Surface0 : TerminalTheme.Surface1);
+            e.Graphics.FillRectangle(boxBg, boxRect);
+            using var boxBorder = new Pen(isChecked ? TerminalTheme.Accent : (hovered ? TerminalTheme.TextMuted : TerminalTheme.Border), 1.4f);
+            e.Graphics.DrawRectangle(boxBorder, boxRect);
+
+            if (isChecked)
+            {
+                using var checkPen = new Pen(TerminalTheme.Accent, 1.8f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+                e.Graphics.DrawLines(checkPen, new[]
+                {
+                    new Point(boxRect.X + 3, boxRect.Y + 8),
+                    new Point(boxRect.X + 6, boxRect.Y + 11),
+                    new Point(boxRect.X + 12, boxRect.Y + 4)
+                });
+            }
+
+            using var textBrush = new SolidBrush(TerminalTheme.TextPrimary);
+            e.Graphics.DrawString(text, font, textBrush, boxSize + gap, (btn.Height - textSize.Height) / 2f);
+        };
+
+        btn.MouseEnter += (_, _) => { hovered = true; btn.Invalidate(); };
+        btn.MouseLeave += (_, _) => { hovered = false; btn.Invalidate(); };
+        btn.Click += (_, _) =>
+        {
+            isChecked = !isChecked;
+            btn.Invalidate();
+            onChanged(isChecked);
+        };
+
+        return btn;
+    }
+
     private (Panel, TextBox folderBox) BuildStorageSection()
     {
         var root = BuildSectionPanel();
@@ -924,20 +1047,12 @@ internal sealed class MainForm : Form
         root.Controls.Add(gifChangeBtn);
         y += 44;
 
-        var hideWhileCapturing = new CheckBox
+        var hideWhileCapturing = BuildThemedCheckBox("Hide SnapTool's window while capturing", _settings.HideWindowWhileCapturing, v =>
         {
-            Text = "Hide SnapTool's window while capturing",
-            ForeColor = TerminalTheme.TextPrimary,
-            Font = new Font(MonoFont.FamilyName, 9f),
-            AutoSize = true,
-            Location = new Point(0, y),
-            Checked = _settings.HideWindowWhileCapturing
-        };
-        hideWhileCapturing.CheckedChanged += (_, _) =>
-        {
-            _settings.HideWindowWhileCapturing = hideWhileCapturing.Checked;
+            _settings.HideWindowWhileCapturing = v;
             _settings.Save();
-        };
+        });
+        hideWhileCapturing.Location = new Point(0, y);
         y += 20;
         var hideWhileCapturingHint = new Label
         {
@@ -1012,36 +1127,20 @@ internal sealed class MainForm : Form
         var root = BuildSectionPanel();
         int y = 16;
 
-        var autoSave = new CheckBox
+        var autoSave = BuildThemedCheckBox("Automatically save captures to the Screenshots folder", _settings.AutoSaveAfterCapture, v =>
         {
-            Text = "Automatically save captures to the Screenshots folder",
-            ForeColor = TerminalTheme.TextPrimary,
-            Font = new Font(MonoFont.FamilyName, 9f),
-            AutoSize = true,
-            Location = new Point(0, y),
-            Checked = _settings.AutoSaveAfterCapture
-        };
-        autoSave.CheckedChanged += (_, _) =>
-        {
-            _settings.AutoSaveAfterCapture = autoSave.Checked;
+            _settings.AutoSaveAfterCapture = v;
             _settings.Save();
-        };
+        });
+        autoSave.Location = new Point(0, y);
         y += 28;
 
-        var autoCopy = new CheckBox
+        var autoCopy = BuildThemedCheckBox("Automatically copy captures to the clipboard", _settings.AutoCopyToClipboard, v =>
         {
-            Text = "Automatically copy captures to the clipboard",
-            ForeColor = TerminalTheme.TextPrimary,
-            Font = new Font(MonoFont.FamilyName, 9f),
-            AutoSize = true,
-            Location = new Point(0, y),
-            Checked = _settings.AutoCopyToClipboard
-        };
-        autoCopy.CheckedChanged += (_, _) =>
-        {
-            _settings.AutoCopyToClipboard = autoCopy.Checked;
+            _settings.AutoCopyToClipboard = v;
             _settings.Save();
-        };
+        });
+        autoCopy.Location = new Point(0, y);
         y += 36;
 
         var afterCaptureLabel = new Label { Text = "When a screenshot is captured:", ForeColor = TerminalTheme.TextPrimary, Font = new Font(MonoFont.FamilyName, 9f), AutoSize = true, Location = new Point(0, y) };
@@ -1061,21 +1160,13 @@ internal sealed class MainForm : Form
         var root = BuildSectionPanel();
         int y = 16;
 
-        var startWithWindows = new CheckBox
+        var startWithWindows = BuildThemedCheckBox("Start SnapTool with Windows", _settings.StartWithWindows, v =>
         {
-            Text = "Start SnapTool with Windows",
-            ForeColor = TerminalTheme.TextPrimary,
-            Font = new Font(MonoFont.FamilyName, 9f),
-            AutoSize = true,
-            Location = new Point(0, y),
-            Checked = _settings.StartWithWindows
-        };
-        startWithWindows.CheckedChanged += (_, _) =>
-        {
-            _settings.StartWithWindows = startWithWindows.Checked;
+            _settings.StartWithWindows = v;
             _settings.Save();
-            SetStartWithWindows(startWithWindows.Checked);
-        };
+            SetStartWithWindows(v);
+        });
+        startWithWindows.Location = new Point(0, y);
         root.Controls.Add(startWithWindows);
 
         return root;
