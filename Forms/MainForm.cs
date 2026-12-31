@@ -176,7 +176,7 @@ internal sealed class MainForm : Form
         var settings = new ToolStripMenuItem("Configurações") { ForeColor = TerminalTheme.TextPrimary };
         settings.DropDownItems.Add("Abrir configurações", null, (_, _) => ShowSection(_settingsPanel, null));
 
-        var help = new ToolStripMenuItem("Help") { ForeColor = TerminalTheme.TextPrimary };
+        var help = new ToolStripMenuItem("Ajuda") { ForeColor = TerminalTheme.TextPrimary };
         help.DropDownItems.Add("Sobre o Samuel Captura", null, (_, _) =>
             ThemedMessageBox.Show(this, "Samuel Captura\nAplicativo para capturar a tela e adicionar anotações.", "Sobre", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Info));
 
@@ -589,7 +589,7 @@ internal sealed class MainForm : Form
         }
         _historyFlow.ResumeLayout();
 
-        _capturesNavLabel.Text = $"Captures ({files.Count})";
+        _capturesNavLabel.Text = $"Capturas ({files.Count})";
         UpdateStatusBar(files.Count);
     }
 
@@ -1002,7 +1002,7 @@ internal sealed class MainForm : Form
         var root = BuildSectionPanel();
         int y = 16;
 
-        var regionLabel = new Label { Text = "Capture Region:", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 4) };
+        var regionLabel = new Label { Text = "Capturar região:", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 4) };
         var regionBox = new TextBox
         {
             Location = new Point(150, y), Width = 180, ReadOnly = true,
@@ -1017,7 +1017,7 @@ internal sealed class MainForm : Form
         root.Controls.Add(regionChangeBtn);
         y += 38;
 
-        var fullLabel = new Label { Text = "Capture Full Screen:", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 4) };
+        var fullLabel = new Label { Text = "Capturar tela inteira:", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 4) };
         var fullBox = new TextBox
         {
             Location = new Point(150, y), Width = 180, ReadOnly = true,
@@ -1032,7 +1032,7 @@ internal sealed class MainForm : Form
         root.Controls.Add(fullChangeBtn);
         y += 38;
 
-        var gifLabel = new Label { Text = "Record Region (GIF):", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 4) };
+        var gifLabel = new Label { Text = "Gravar região (GIF):", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 4) };
         var gifBox = new TextBox
         {
             Location = new Point(150, y), Width = 180, ReadOnly = true,
