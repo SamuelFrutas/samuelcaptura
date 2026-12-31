@@ -106,7 +106,7 @@ internal sealed class CapturePreviewToast : Form
 
         using var font = new Font(MonoFont.FamilyName, 8f);
         using var textBrush = new SolidBrush(TerminalTheme.TextMuted);
-        var text = "Click to open";
+        var text = "Clique para abrir";
         var size = e.Graphics.MeasureString(text, font);
         e.Graphics.DrawString(text, font, textBrush, (Width - size.Width) / 2f, Height - CaptionHeight + 2);
     }
