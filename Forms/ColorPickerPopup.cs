@@ -49,7 +49,7 @@ internal sealed class ColorPickerPopup : Form
 
         var moreBtn = new Label
         {
-            Text = "More colors...",
+            Text = "Mais cores...",
             AutoSize = true,
             ForeColor = Theme.TextSecondary,
             Font = new Font("Segoe UI", 8f),
