@@ -86,7 +86,7 @@ internal static class GifWriter
         }
         else
         {
-            colorTable = globalColorTable ?? throw new InvalidDataException("GIF frame has no color table.");
+            colorTable = globalColorTable ?? throw new InvalidDataException("O quadro do GIF não possui uma tabela de cores.");
         }
 
         int dataStart = pos;
