@@ -110,7 +110,7 @@ internal sealed class EditorForm : Form
         _baseImage = EnsureArgb(baseImage);
         _savePath = savePath;
         _toolbarEdge = AppSettings.Load().DefaultToolbarPosition;
-        Text = "Samuel Captura - Editor";
+        Text = "Samuel Captura - Editor de imagens";
         StartPosition = FormStartPosition.CenterScreen;
         Icon = TrayIcons.AppIcon;
         BackColor = Theme.ContentBg;
@@ -441,7 +441,7 @@ internal sealed class EditorForm : Form
     private Panel BuildRestoreButton()
     {
         var btn = new Panel { Cursor = Cursors.Hand, Visible = false, BackColor = Color.Transparent };
-        AttachTooltip(btn, "Show toolbar (Tab) — drag to another edge to move it");
+        AttachTooltip(btn, "Mostrar barra de ferramentas (Tab) — arraste para outra borda para movê-la");
 
         btn.Paint += (_, e) =>
         {
@@ -594,16 +594,16 @@ internal sealed class EditorForm : Form
 
     private static readonly (ToolType Tool, string Label, char Hotkey)[] ToolDefs =
     {
-        (ToolType.Select, "Select / Move", 'V'),
-        (ToolType.Hand, "Hand (Pan)", 'G'),
-        (ToolType.Marquee, "Marquee Select (cut/copy/paste)", 'M'),
-        (ToolType.Rectangle, "Rectangle", 'R'),
-        (ToolType.Ellipse, "Ellipse", 'E'),
-        (ToolType.Line, "Line", 'L'),
-        (ToolType.Arrow, "Arrow", 'A'),
-        (ToolType.Highlight, "Highlight", 'H'),
-        (ToolType.Pen, "Pen", 'P'),
-        (ToolType.Text, "Text", 'T'),
+        (ToolType.Select, "Selecionar / mover", 'V'),
+        (ToolType.Hand, "Mão (deslocar)", 'G'),
+        (ToolType.Marquee, "Seleção retangular (recortar/copiar/colar)", 'M'),
+        (ToolType.Rectangle, "Retângulo", 'R'),
+        (ToolType.Ellipse, "Elipse", 'E'),
+        (ToolType.Line, "Linha", 'L'),
+        (ToolType.Arrow, "Seta", 'A'),
+        (ToolType.Highlight, "Marca-texto", 'H'),
+        (ToolType.Pen, "Caneta", 'P'),
+        (ToolType.Text, "Texto", 'T'),
     };
 
     private FloatingToolbarForm BuildToolbarForm()
@@ -673,21 +673,21 @@ internal sealed class EditorForm : Form
         AddMovable(BuildSeparator(vertical));
         AddMovable(BuildThicknessSelector(vertical));
         AddMovable(BuildSeparator(vertical));
-        AddMovable(BuildActionButton(ToolIcons.Undo(), "Undo", "Ctrl+Z", UndoLast));
+        AddMovable(BuildActionButton(ToolIcons.Undo(), "Desfazer", "Ctrl+Z", UndoLast));
         AddMovable(BuildSeparator(vertical));
         // Copy is exempt from ever being pushed into overflow — it stays visible ahead of everything
         // else in the movable set, regardless of how little room the window has.
-        var copyButton = BuildActionButton(ToolIcons.Copy(), "Copy to clipboard", "Ctrl+C", CopyToClipboard);
+        var copyButton = BuildActionButton(ToolIcons.Copy(), "Copiar para a área de transferência", "Ctrl+C", CopyToClipboard);
         AddMovable(copyButton);
         _toolbarProtectedItems.Add(copyButton);
-        AddMovable(BuildActionButton(ToolIcons.Save(), "Save", "Ctrl+S", Save));
-        AddMovable(BuildActionButton(ToolIcons.SaveAs(), "Save As...", "Ctrl+Shift+S", SaveAs));
+        AddMovable(BuildActionButton(ToolIcons.Save(), "Salvar", "Ctrl+S", Save));
+        AddMovable(BuildActionButton(ToolIcons.SaveAs(), "Salvar como...", "Ctrl+Shift+S", SaveAs));
         AddMovable(BuildSeparator(vertical));
-        AddMovable(BuildActionButton(ToolIcons.Close(), "Close", "Esc", Close));
+        AddMovable(BuildActionButton(ToolIcons.Close(), "Fechar", "Esc", Close));
 
         // Trigger for the overflow flyout — always present in the layout, only shown once something
         // has actually been pushed off into it.
-        _overflowButton = BuildActionButton(ToolIcons.ThreeDots(), "More tools", "", ToggleOverflowPopup);
+        _overflowButton = BuildActionButton(ToolIcons.ThreeDots(), "Mais ferramentas", "", ToggleOverflowPopup);
         _overflowButton.Visible = false;
         flow.Controls.Add(_overflowButton);
 
@@ -704,7 +704,7 @@ internal sealed class EditorForm : Form
             ToolbarEdge.Right => ToolIcons.ChevronRight(),
             _ => ToolIcons.ChevronUp()
         };
-        var hideButton = BuildActionButton(hideIcon, "Hide toolbar", "Tab", () => ToggleToolbarVisibility(false));
+        var hideButton = BuildActionButton(hideIcon, "Ocultar barra de ferramentas", "Tab", () => ToggleToolbarVisibility(false));
         flow.Controls.Add(hideButton);
         _toolbarTrailingPinned.Add(hideButton);
 
@@ -974,9 +974,9 @@ internal sealed class EditorForm : Form
             flow.Controls.Add(BuildSeparator(false));
         }
 
-        flow.Controls.Add(BuildActionButton(ToolIcons.Duplicate(), "Duplicate", "", () => DuplicateAnnotation(ann)));
-        flow.Controls.Add(BuildActionButton(ToolIcons.BringToFront(), "Bring to front", "", () => BringToFrontAnnotation(ann)));
-        flow.Controls.Add(BuildActionButton(ToolIcons.Trash(), "Delete", "Del", () => DeleteAnnotation(ann)));
+        flow.Controls.Add(BuildActionButton(ToolIcons.Duplicate(), "Duplicar", "", () => DuplicateAnnotation(ann)));
+        flow.Controls.Add(BuildActionButton(ToolIcons.BringToFront(), "Trazer para frente", "", () => BringToFrontAnnotation(ann)));
+        flow.Controls.Add(BuildActionButton(ToolIcons.Trash(), "Excluir", "Del", () => DeleteAnnotation(ann)));
 
         return flow;
     }
@@ -1070,7 +1070,7 @@ internal sealed class EditorForm : Form
     private Panel BuildColorSwatchButton(Func<Color> getColor, Action<Color> setColor)
     {
         var btn = new Panel { Size = new Size(BtnSize, BtnSize), Margin = new Padding(1), Cursor = Cursors.Hand, BackColor = Color.Transparent };
-        AttachTooltip(btn, "Color");
+        AttachTooltip(btn, "Cor");
 
         btn.Paint += (_, e) =>
         {
@@ -1241,7 +1241,7 @@ internal sealed class EditorForm : Form
         {
             const int btnSize = 18;
             var panel = new Panel { Size = new Size(btnSize, btnSize), Margin = new Padding(1), Cursor = Cursors.Hand };
-            AttachTooltip(panel, value switch { 2 => "Thin", 4 => "Medium", _ => "Thick" });
+            AttachTooltip(panel, value switch { 2 => "Fina", 4 => "Média", _ => "Grossa" });
             panel.Paint += (_, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -1275,7 +1275,7 @@ internal sealed class EditorForm : Form
     {
         const int width = 84, height = 18;
         var panel = new Panel { Size = new Size(width, height), Margin = new Padding(4, 11, 4, 11), Cursor = Cursors.Hand };
-        AttachTooltip(panel, "Opacity");
+        AttachTooltip(panel, "Opacidade");
 
         void SetFromMouseX(int mouseX)
         {
@@ -1891,7 +1891,7 @@ internal sealed class EditorForm : Form
     {
         using var dlg = new SaveFileDialog
         {
-            Filter = "PNG Image|*.png|JPEG Image|*.jpg",
+            Filter = "Imagem PNG|*.png|Imagem JPEG|*.jpg",
             FileName = Path.GetFileName(_savePath) ?? $"SamuelCaptura_{DateTime.Now:yyyyMMdd_HHmmss}.png"
         };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
