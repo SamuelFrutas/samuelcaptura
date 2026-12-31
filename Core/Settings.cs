@@ -30,10 +30,10 @@ internal sealed class AppSettings
     public AfterCaptureAction AfterCaptureAction { get; set; } = AfterCaptureAction.OpenEditor;
 
     private static string SettingsPath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SnapTool", "settings.json");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SamuelCaptura", "settings.json");
 
     private static string DefaultScreenshotsFolder() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "SnapTool");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "SamuelCaptura");
 
     public static AppSettings Load()
     {
