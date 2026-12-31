@@ -537,7 +537,7 @@ internal sealed class MainForm : Form
     {
         if (paths.Count == 0) return;
         string message = paths.Count == 1
-            ? $"Delete \"{Path.GetFileName(paths.First())}\"?"
+            ? $"Excluir \"{Path.GetFileName(paths.First())}\"?"
             : $"Excluir {paths.Count} capturas?";
         var confirm = ThemedMessageBox.Show(this, message, "Samuel Captura", ThemedMessageBoxButtons.YesNo, ThemedMessageBoxIcon.Warning);
         if (confirm != DialogResult.Yes) return;
