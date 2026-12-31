@@ -159,26 +159,26 @@ internal sealed class MainForm : Form
             GripStyle = ToolStripGripStyle.Hidden
         };
 
-        var file = new ToolStripMenuItem("File") { ForeColor = TerminalTheme.TextPrimary };
-        file.DropDownItems.Add("Open Screenshots Folder", null, (_, _) =>
+        var file = new ToolStripMenuItem("Arquivo") { ForeColor = TerminalTheme.TextPrimary };
+        file.DropDownItems.Add("Abrir pasta de capturas", null, (_, _) =>
         {
             Directory.CreateDirectory(_settings.ScreenshotsFolder);
             Process.Start("explorer.exe", _settings.ScreenshotsFolder);
         });
         file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add("Exit", null, (_, _) => { _allowExit = true; Close(); });
+        file.DropDownItems.Add("Sair", null, (_, _) => { _allowExit = true; Close(); });
 
-        var capture = new ToolStripMenuItem("Capture") { ForeColor = TerminalTheme.TextPrimary };
-        capture.DropDownItems.Add("Capture Region", null, (_, _) => CaptureRegion());
-        capture.DropDownItems.Add("Capture Full Screen", null, (_, _) => CaptureFullScreen());
-        capture.DropDownItems.Add("Record Region (GIF)", null, (_, _) => RecordGifRegion());
+        var capture = new ToolStripMenuItem("Captura") { ForeColor = TerminalTheme.TextPrimary };
+        capture.DropDownItems.Add("Capturar região", null, (_, _) => CaptureRegion());
+        capture.DropDownItems.Add("Capturar tela inteira", null, (_, _) => CaptureFullScreen());
+        capture.DropDownItems.Add("Gravar região (GIF)", null, (_, _) => RecordGifRegion());
 
-        var settings = new ToolStripMenuItem("Settings") { ForeColor = TerminalTheme.TextPrimary };
-        settings.DropDownItems.Add("Open Settings", null, (_, _) => ShowSection(_settingsPanel, null));
+        var settings = new ToolStripMenuItem("Configurações") { ForeColor = TerminalTheme.TextPrimary };
+        settings.DropDownItems.Add("Abrir configurações", null, (_, _) => ShowSection(_settingsPanel, null));
 
         var help = new ToolStripMenuItem("Help") { ForeColor = TerminalTheme.TextPrimary };
         help.DropDownItems.Add("Sobre o Samuel Captura", null, (_, _) =>
-            ThemedMessageBox.Show(this, "Samuel Captura\nAplicativo para capturar a tela e adicionar anotações.", "About", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Info));
+            ThemedMessageBox.Show(this, "Samuel Captura\nAplicativo para capturar a tela e adicionar anotações.", "Sobre", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Info));
 
         foreach (var top in new[] { file, capture, settings, help })
         {
@@ -232,12 +232,12 @@ internal sealed class MainForm : Form
             Padding = new Padding(10, 12, 10, 0)
         };
 
-        stack.Controls.Add(BuildSideDivider("ACTIONS"));
-        var regionBtn = BuildSideActionButton("Capture Region", CaptureRegion);
-        var fullscreenBtn = BuildSideActionButton("Capture Full Screen", CaptureFullScreen);
-        var recordBtn = BuildSideActionButton("Record Region (GIF)", RecordGifRegion);
-        var refreshBtn = BuildSideActionButton("Refresh", RefreshHistory);
-        var openBtn = BuildSideActionButton("Open Folder", () =>
+        stack.Controls.Add(BuildSideDivider("AÇÕES"));
+        var regionBtn = BuildSideActionButton("Capturar região", CaptureRegion);
+        var fullscreenBtn = BuildSideActionButton("Capturar tela inteira", CaptureFullScreen);
+        var recordBtn = BuildSideActionButton("Gravar região (GIF)", RecordGifRegion);
+        var refreshBtn = BuildSideActionButton("Atualizar", RefreshHistory);
+        var openBtn = BuildSideActionButton("Abrir pasta", () =>
         {
             Directory.CreateDirectory(_settings.ScreenshotsFolder);
             Process.Start("explorer.exe", _settings.ScreenshotsFolder);
@@ -249,9 +249,9 @@ internal sealed class MainForm : Form
         stack.Controls.Add(openBtn);
 
         stack.Controls.Add(BuildSideSpacer());
-        stack.Controls.Add(BuildSideDivider("VIEW"));
-        var (capturesBtn, capturesLabel) = BuildSideNavButton("Captures", () => ShowSection(_capturesPanel, null));
-        var (settingsBtn, _) = BuildSideNavButton("Settings", () => ShowSection(_settingsPanel, null));
+        stack.Controls.Add(BuildSideDivider("VISUALIZAÇÃO"));
+        var (capturesBtn, capturesLabel) = BuildSideNavButton("Capturas", () => ShowSection(_capturesPanel, null));
+        var (settingsBtn, _) = BuildSideNavButton("Configurações", () => ShowSection(_settingsPanel, null));
         stack.Controls.Add(capturesBtn);
         stack.Controls.Add(settingsBtn);
 
@@ -399,7 +399,7 @@ internal sealed class MainForm : Form
         var region = HotkeyUtil.ToDisplayString(_settings.RegionModifiers, (Keys)_settings.RegionKey);
         var full = HotkeyUtil.ToDisplayString(_settings.FullscreenModifiers, (Keys)_settings.FullscreenKey);
         var gif = HotkeyUtil.ToDisplayString(_settings.GifModifiers, (Keys)_settings.GifKey);
-        _statusLabel.Text = $"{captureCount} capture{(captureCount == 1 ? "" : "s")}  •  {_settings.ScreenshotsFolder}  •  Region: {region}  Full: {full}  GIF: {gif}";
+        _statusLabel.Text = $"{captureCount} captura(s)  •  {_settings.ScreenshotsFolder}  •  Região: {region}  Tela inteira: {full}  GIF: {gif}";
     }
 
     // ---- Captures tab ----
@@ -538,7 +538,7 @@ internal sealed class MainForm : Form
         if (paths.Count == 0) return;
         string message = paths.Count == 1
             ? $"Delete \"{Path.GetFileName(paths.First())}\"?"
-            : $"Delete {paths.Count} screenshots?";
+            : $"Excluir {paths.Count} capturas?";
         var confirm = ThemedMessageBox.Show(this, message, "Samuel Captura", ThemedMessageBoxButtons.YesNo, ThemedMessageBoxIcon.Warning);
         if (confirm != DialogResult.Yes) return;
 
@@ -567,7 +567,7 @@ internal sealed class MainForm : Form
         if (!Directory.Exists(_settings.ScreenshotsFolder))
         {
             _historyFlow.ResumeLayout();
-            _capturesNavLabel.Text = "Captures";
+            _capturesNavLabel.Text = "Capturas";
             UpdateStatusBar(0);
             return;
         }
@@ -758,9 +758,9 @@ internal sealed class MainForm : Form
             BackColor = TerminalTheme.Surface1,
             Font = new Font(MonoFont.FamilyName, 9f)
         };
-        menu.Items.Add(isGif ? "Play" : "Open in Editor", null, (_, _) => OpenFile());
-        menu.Items.Add("Show in Explorer", null, (_, _) => Process.Start("explorer.exe", $"/select,\"{path}\""));
-        menu.Items.Add("Copy Image", null, (_, _) =>
+        menu.Items.Add(isGif ? "Reproduzir" : "Abrir no editor", null, (_, _) => OpenFile());
+        menu.Items.Add("Mostrar no Explorador de Arquivos", null, (_, _) => Process.Start("explorer.exe", $"/select,\"{path}\""));
+        menu.Items.Add("Copiar imagem", null, (_, _) =>
         {
             try
             {
@@ -770,7 +770,7 @@ internal sealed class MainForm : Form
             catch { /* file may have been moved/deleted */ }
         });
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Delete", null, (_, _) => DeleteSelectedOrPath(path));
+        menu.Items.Add("Excluir", null, (_, _) => DeleteSelectedOrPath(path));
         foreach (ToolStripItem item in menu.Items)
         {
             if (item is ToolStripMenuItem mi) mi.ForeColor = TerminalTheme.TextPrimary;
@@ -821,12 +821,12 @@ internal sealed class MainForm : Form
 
         var sections = new (string Label, Panel Panel)[]
         {
-            ("Storage", storagePanel),
-            ("Hotkeys", hotkeysPanel),
-            ("GIF Recording", gifRecordingPanel),
-            ("Editor Toolbar", editorToolbarPanel),
-            ("After Capture", afterCapturePanel),
-            ("Startup", startupPanel),
+            ("Armazenamento", storagePanel),
+            ("Atalhos", hotkeysPanel),
+            ("Gravação de GIF", gifRecordingPanel),
+            ("Barra de ferramentas do editor", editorToolbarPanel),
+            ("Após a captura", afterCapturePanel),
+            ("Inicialização", startupPanel),
         };
 
         foreach (var (_, panel) in sections)
@@ -957,7 +957,7 @@ internal sealed class MainForm : Form
         var root = BuildSectionPanel();
         int y = 16;
 
-        var folderLabel = new Label { Text = "Screenshots folder:", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 4) };
+        var folderLabel = new Label { Text = "Pasta de capturas:", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 4) };
         var folderBox = new TextBox
         {
             Location = new Point(150, y),
@@ -969,7 +969,7 @@ internal sealed class MainForm : Form
             Font = new Font(MonoFont.FamilyName, 9f),
             BorderStyle = BorderStyle.FixedSingle
         };
-        var browseBtn = BuildSmallButton("Browse...", accent: false, () =>
+        var browseBtn = BuildSmallButton("Procurar...", accent: false, () =>
         {
             using var dlg = new FolderBrowserDialog { SelectedPath = _settings.ScreenshotsFolder };
             if (dlg.ShowDialog(this) == DialogResult.OK)
@@ -982,7 +982,7 @@ internal sealed class MainForm : Form
             }
         });
         browseBtn.Location = new Point(560, y - 2);
-        var openBtn = BuildSmallButton("Open", accent: false, () =>
+        var openBtn = BuildSmallButton("Abrir", accent: false, () =>
         {
             Directory.CreateDirectory(_settings.ScreenshotsFolder);
             Process.Start("explorer.exe", _settings.ScreenshotsFolder);
@@ -1010,7 +1010,7 @@ internal sealed class MainForm : Form
             BackColor = TerminalTheme.Surface1, ForeColor = TerminalTheme.TextPrimary,
             Font = new Font(MonoFont.FamilyName, 9f), BorderStyle = BorderStyle.FixedSingle
         };
-        var regionChangeBtn = BuildSmallButton("Change", accent: false, () => BeginRecording(regionBox, HotkeyTarget.Region));
+        var regionChangeBtn = BuildSmallButton("Alterar", accent: false, () => BeginRecording(regionBox, HotkeyTarget.Region));
         regionChangeBtn.Location = new Point(340, y - 2);
         root.Controls.Add(regionLabel);
         root.Controls.Add(regionBox);
@@ -1025,7 +1025,7 @@ internal sealed class MainForm : Form
             BackColor = TerminalTheme.Surface1, ForeColor = TerminalTheme.TextPrimary,
             Font = new Font(MonoFont.FamilyName, 9f), BorderStyle = BorderStyle.FixedSingle
         };
-        var fullChangeBtn = BuildSmallButton("Change", accent: false, () => BeginRecording(fullBox, HotkeyTarget.Fullscreen));
+        var fullChangeBtn = BuildSmallButton("Alterar", accent: false, () => BeginRecording(fullBox, HotkeyTarget.Fullscreen));
         fullChangeBtn.Location = new Point(340, y - 2);
         root.Controls.Add(fullLabel);
         root.Controls.Add(fullBox);
@@ -1040,7 +1040,7 @@ internal sealed class MainForm : Form
             BackColor = TerminalTheme.Surface1, ForeColor = TerminalTheme.TextPrimary,
             Font = new Font(MonoFont.FamilyName, 9f), BorderStyle = BorderStyle.FixedSingle
         };
-        var gifChangeBtn = BuildSmallButton("Change", accent: false, () => BeginRecording(gifBox, HotkeyTarget.Gif));
+        var gifChangeBtn = BuildSmallButton("Alterar", accent: false, () => BeginRecording(gifBox, HotkeyTarget.Gif));
         gifChangeBtn.Location = new Point(340, y - 2);
         root.Controls.Add(gifLabel);
         root.Controls.Add(gifBox);
@@ -1077,7 +1077,7 @@ internal sealed class MainForm : Form
         var root = BuildSectionPanel();
         int y = 16;
 
-        var fpsLabel = new Label { Text = "Frame rate:", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 4) };
+        var fpsLabel = new Label { Text = "Taxa de quadros:", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 4) };
         var fpsCombo = new ComboBox
         {
             Location = new Point(150, y),
@@ -1090,10 +1090,10 @@ internal sealed class MainForm : Form
         };
         var fpsOptions = new (int Fps, string Label)[]
         {
-            (5, "5 fps — smallest file"),
-            (8, "8 fps — standard"),
-            (12, "12 fps — smoother motion"),
-            (15, "15 fps — highest quality"),
+            (5, "5 qps — arquivo menor"),
+            (8, "8 qps — padrão"),
+            (12, "12 qps — movimento mais suave"),
+            (15, "15 qps — melhor qualidade"),
         };
         foreach (var (_, label) in fpsOptions) fpsCombo.Items.Add(label);
         int fpsIndex = Array.FindIndex(fpsOptions, o => o.Fps == _settings.GifFps);
@@ -1114,7 +1114,7 @@ internal sealed class MainForm : Form
         var root = BuildSectionPanel();
         int y = 16;
 
-        var toolbarLabel = new Label { Text = "Default position:", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 16) };
+        var toolbarLabel = new Label { Text = "Posição padrão:", ForeColor = TerminalTheme.TextPrimary, AutoSize = true, Location = new Point(0, y + 16) };
         var toolbarPicker = BuildToolbarPositionPicker(y);
         root.Controls.Add(toolbarLabel);
         root.Controls.Add(toolbarPicker);
@@ -1127,7 +1127,7 @@ internal sealed class MainForm : Form
         var root = BuildSectionPanel();
         int y = 16;
 
-        var autoSave = BuildThemedCheckBox("Automatically save captures to the Screenshots folder", _settings.AutoSaveAfterCapture, v =>
+        var autoSave = BuildThemedCheckBox("Salvar capturas automaticamente na pasta de capturas", _settings.AutoSaveAfterCapture, v =>
         {
             _settings.AutoSaveAfterCapture = v;
             _settings.Save();
@@ -1135,7 +1135,7 @@ internal sealed class MainForm : Form
         autoSave.Location = new Point(0, y);
         y += 28;
 
-        var autoCopy = BuildThemedCheckBox("Automatically copy captures to the clipboard", _settings.AutoCopyToClipboard, v =>
+        var autoCopy = BuildThemedCheckBox("Copiar capturas automaticamente para a área de transferência", _settings.AutoCopyToClipboard, v =>
         {
             _settings.AutoCopyToClipboard = v;
             _settings.Save();
@@ -1143,7 +1143,7 @@ internal sealed class MainForm : Form
         autoCopy.Location = new Point(0, y);
         y += 36;
 
-        var afterCaptureLabel = new Label { Text = "When a screenshot is captured:", ForeColor = TerminalTheme.TextPrimary, Font = new Font(MonoFont.FamilyName, 9f), AutoSize = true, Location = new Point(0, y) };
+        var afterCaptureLabel = new Label { Text = "Ao capturar a tela:", ForeColor = TerminalTheme.TextPrimary, Font = new Font(MonoFont.FamilyName, 9f), AutoSize = true, Location = new Point(0, y) };
         y += 22;
         var afterCapturePicker = BuildAfterCaptureActionPicker(y);
 
@@ -1230,9 +1230,9 @@ internal sealed class MainForm : Form
             return btn;
         }
 
-        container.Controls.Add(BuildOption(AfterCaptureAction.OpenEditor, "Open in editor", "Automatically opens the annotation editor after every capture."));
-        container.Controls.Add(BuildOption(AfterCaptureAction.ShowPreviewToast, "Show preview popup", "A small thumbnail appears in the corner — click it to open the editor."));
-        container.Controls.Add(BuildOption(AfterCaptureAction.DoNothing, "Do nothing", "Just saves/copies the capture silently — no window opens."));
+        container.Controls.Add(BuildOption(AfterCaptureAction.OpenEditor, "Abrir no editor", "Abre automaticamente o editor de anotações após cada captura."));
+        container.Controls.Add(BuildOption(AfterCaptureAction.ShowPreviewToast, "Mostrar prévia em janela", "Uma pequena miniatura aparece no canto — clique nela para abrir o editor."));
+        container.Controls.Add(BuildOption(AfterCaptureAction.DoNothing, "Não fazer nada", "Apenas salva e copia a captura sem abrir nenhuma janela."));
 
         return container;
     }
@@ -1296,7 +1296,7 @@ internal sealed class MainForm : Form
             return btn;
         }
 
-        foreach (var (edge, label) in new[] { (ToolbarEdge.Top, "Top"), (ToolbarEdge.Bottom, "Bottom"), (ToolbarEdge.Left, "Left"), (ToolbarEdge.Right, "Right") })
+        foreach (var (edge, label) in new[] { (ToolbarEdge.Top, "Superior"), (ToolbarEdge.Bottom, "Inferior"), (ToolbarEdge.Left, "Esquerda"), (ToolbarEdge.Right, "Direita") })
             container.Controls.Add(BuildOption(edge, label));
 
         return container;
@@ -1306,7 +1306,7 @@ internal sealed class MainForm : Form
     {
         _recordingBox = box;
         _recordingTarget = target;
-        box.Text = "Press new shortcut... (Esc to cancel)";
+        box.Text = "Pressione o novo atalho... (Esc para cancelar)";
         box.Focus();
     }
 
@@ -1408,11 +1408,11 @@ internal sealed class MainForm : Form
             Font = new Font(MonoFont.FamilyName, 9f)
         };
         menu.Items.Add("Abrir Samuel Captura", null, (_, _) => { Show(); WindowState = FormWindowState.Normal; Activate(); });
-        menu.Items.Add("Capture Region", null, (_, _) => CaptureRegion());
-        menu.Items.Add("Capture Full Screen", null, (_, _) => CaptureFullScreen());
-        menu.Items.Add("Record Region (GIF)", null, (_, _) => RecordGifRegion());
+        menu.Items.Add("Capturar região", null, (_, _) => CaptureRegion());
+        menu.Items.Add("Capturar tela inteira", null, (_, _) => CaptureFullScreen());
+        menu.Items.Add("Gravar região (GIF)", null, (_, _) => RecordGifRegion());
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Settings", null, (_, _) =>
+        menu.Items.Add("Configurações", null, (_, _) =>
         {
             Show();
             WindowState = FormWindowState.Normal;
@@ -1420,7 +1420,7 @@ internal sealed class MainForm : Form
             ShowSection(_settingsPanel, null);
         });
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Exit", null, (_, _) =>
+        menu.Items.Add("Sair", null, (_, _) =>
         {
             _allowExit = true;
             Close();
@@ -1706,7 +1706,7 @@ internal sealed class MainForm : Form
         var path = Path.Combine(_settings.ScreenshotsFolder, $"SamuelCaptura_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.gif");
 
         Cursor = Cursors.WaitCursor;
-        _statusLabel.Text = "Encoding GIF…";
+        _statusLabel.Text = "Gerando GIF…";
         Application.DoEvents();
         try
         {
