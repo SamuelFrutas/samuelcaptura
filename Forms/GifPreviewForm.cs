@@ -4,10 +4,10 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
-using SnapTool.Core;
-using SnapTool.Rendering;
+using Samuel Captura.Core;
+using Samuel Captura.Rendering;
 
-namespace SnapTool.Forms;
+namespace Samuel Captura.Forms;
 
 /// <summary>
 /// Minimal always-playing viewer for a saved .gif recording. The Editor only ever shows a flattened
@@ -33,7 +33,7 @@ internal sealed class GifPreviewForm : Form
         _frameDelaysMs = ReadFrameDelays(_image);
         _totalDurationMs = _frameDelaysMs.Sum();
 
-        Text = $"SnapTool - {Path.GetFileName(path)}";
+        Text = $"Samuel Captura - {Path.GetFileName(path)}";
         Icon = TrayIcons.AppIcon;
         BackColor = TerminalTheme.Background;
         StartPosition = FormStartPosition.CenterScreen;

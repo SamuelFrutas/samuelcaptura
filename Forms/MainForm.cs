@@ -9,11 +9,11 @@ using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
-using SnapTool.Capture;
-using SnapTool.Core;
-using SnapTool.Rendering;
+using Samuel Captura.Capture;
+using Samuel Captura.Core;
+using Samuel Captura.Rendering;
 
-namespace SnapTool.Forms;
+namespace Samuel Captura.Forms;
 
 internal sealed class MainForm : Form
 {
@@ -74,7 +74,7 @@ internal sealed class MainForm : Form
         _settings = AppSettings.Load();
         Directory.CreateDirectory(_settings.ScreenshotsFolder);
 
-        Text = "SnapTool";
+        Text = "Samuel Captura";
         Icon = TrayIcons.AppIcon;
         BackColor = TerminalTheme.Background;
         MinimumSize = new Size(700, 480);
@@ -177,8 +177,8 @@ internal sealed class MainForm : Form
         settings.DropDownItems.Add("Open Settings", null, (_, _) => ShowSection(_settingsPanel, null));
 
         var help = new ToolStripMenuItem("Help") { ForeColor = TerminalTheme.TextPrimary };
-        help.DropDownItems.Add("About SnapTool", null, (_, _) =>
-            ThemedMessageBox.Show(this, "SnapTool\nA simple screenshot capture and annotation tool.", "About", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Info));
+        help.DropDownItems.Add("About Samuel Captura", null, (_, _) =>
+            ThemedMessageBox.Show(this, "Samuel Captura\nA simple screenshot capture and annotation tool.", "About", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Info));
 
         foreach (var top in new[] { file, capture, settings, help })
         {
@@ -539,7 +539,7 @@ internal sealed class MainForm : Form
         string message = paths.Count == 1
             ? $"Delete \"{Path.GetFileName(paths.First())}\"?"
             : $"Delete {paths.Count} screenshots?";
-        var confirm = ThemedMessageBox.Show(this, message, "SnapTool", ThemedMessageBoxButtons.YesNo, ThemedMessageBoxIcon.Warning);
+        var confirm = ThemedMessageBox.Show(this, message, "Samuel Captura", ThemedMessageBoxButtons.YesNo, ThemedMessageBoxIcon.Warning);
         if (confirm != DialogResult.Yes) return;
 
         foreach (var p in paths)
@@ -748,7 +748,7 @@ internal sealed class MainForm : Form
             }
             catch (Exception ex)
             {
-                ThemedMessageBox.Show(this, $"Couldn't open this file:\n{ex.Message}", "SnapTool", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Error);
+                ThemedMessageBox.Show(this, $"Couldn't open this file:\n{ex.Message}", "Samuel Captura", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Error);
             }
         }
 
@@ -1047,7 +1047,7 @@ internal sealed class MainForm : Form
         root.Controls.Add(gifChangeBtn);
         y += 44;
 
-        var hideWhileCapturing = BuildThemedCheckBox("Hide SnapTool's window while capturing", _settings.HideWindowWhileCapturing, v =>
+        var hideWhileCapturing = BuildThemedCheckBox("Hide Samuel Captura's window while capturing", _settings.HideWindowWhileCapturing, v =>
         {
             _settings.HideWindowWhileCapturing = v;
             _settings.Save();
@@ -1056,7 +1056,7 @@ internal sealed class MainForm : Form
         y += 20;
         var hideWhileCapturingHint = new Label
         {
-            Text = "Uncheck to be able to include SnapTool's own window in a capture.",
+            Text = "Uncheck to be able to include Samuel Captura's own window in a capture.",
             ForeColor = TerminalTheme.TextMuted,
             Font = new Font(MonoFont.FamilyName, 7.8f),
             AutoSize = true,
@@ -1160,7 +1160,7 @@ internal sealed class MainForm : Form
         var root = BuildSectionPanel();
         int y = 16;
 
-        var startWithWindows = BuildThemedCheckBox("Start SnapTool with Windows", _settings.StartWithWindows, v =>
+        var startWithWindows = BuildThemedCheckBox("Start Samuel Captura with Windows", _settings.StartWithWindows, v =>
         {
             _settings.StartWithWindows = v;
             _settings.Save();
@@ -1347,7 +1347,7 @@ internal sealed class MainForm : Form
 
         if (!ok)
         {
-            ThemedMessageBox.Show(this, "That shortcut is already in use by another application. Choose a different one.", "SnapTool", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Warning);
+            ThemedMessageBox.Show(this, "That shortcut is already in use by another application. Choose a different one.", "Samuel Captura", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Warning);
             // re-register the previous combo so the hotkey keeps working
             switch (target)
             {
@@ -1389,11 +1389,11 @@ internal sealed class MainForm : Form
 
         if (enabled)
         {
-            key.SetValue("SnapTool", $"\"{Application.ExecutablePath}\"");
+            key.SetValue("Samuel Captura", $"\"{Application.ExecutablePath}\"");
         }
         else
         {
-            if (key.GetValue("SnapTool") != null) key.DeleteValue("SnapTool");
+            if (key.GetValue("Samuel Captura") != null) key.DeleteValue("Samuel Captura");
         }
     }
 
@@ -1407,7 +1407,7 @@ internal sealed class MainForm : Form
             BackColor = TerminalTheme.Surface1,
             Font = new Font(MonoFont.FamilyName, 9f)
         };
-        menu.Items.Add("Open SnapTool", null, (_, _) => { Show(); WindowState = FormWindowState.Normal; Activate(); });
+        menu.Items.Add("Open Samuel Captura", null, (_, _) => { Show(); WindowState = FormWindowState.Normal; Activate(); });
         menu.Items.Add("Capture Region", null, (_, _) => CaptureRegion());
         menu.Items.Add("Capture Full Screen", null, (_, _) => CaptureFullScreen());
         menu.Items.Add("Record Region (GIF)", null, (_, _) => RecordGifRegion());
@@ -1433,7 +1433,7 @@ internal sealed class MainForm : Form
         var icon = new NotifyIcon
         {
             Icon = TrayIcons.AppIcon,
-            Text = "SnapTool",
+            Text = "Samuel Captura",
             Visible = true,
             ContextMenuStrip = menu
         };
@@ -1527,7 +1527,7 @@ internal sealed class MainForm : Form
             try
             {
                 Directory.CreateDirectory(_settings.ScreenshotsFolder);
-                savePath = Path.Combine(_settings.ScreenshotsFolder, $"SnapTool_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png");
+                savePath = Path.Combine(_settings.ScreenshotsFolder, $"SamuelCaptura_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png");
                 bmp.Save(savePath, ImageFormat.Png);
             }
             catch
@@ -1703,7 +1703,7 @@ internal sealed class MainForm : Form
         // Saved straight into the Screenshots folder alongside regular captures — same convention,
         // same auto-save behavior, no extra "where do you want this" prompt.
         Directory.CreateDirectory(_settings.ScreenshotsFolder);
-        var path = Path.Combine(_settings.ScreenshotsFolder, $"SnapTool_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.gif");
+        var path = Path.Combine(_settings.ScreenshotsFolder, $"SamuelCaptura_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.gif");
 
         Cursor = Cursors.WaitCursor;
         _statusLabel.Text = "Encoding GIF…";

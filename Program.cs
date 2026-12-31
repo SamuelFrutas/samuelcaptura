@@ -8,7 +8,7 @@ namespace SnapTool;
 
 internal static class Program
 {
-    private const string SingleInstanceMutexName = "SamuelCaptura_SingleInstance_9F3E2C1A";
+    private const string SingleInstanceMutexName = "SnapTool_SingleInstance_9F3E2C1A";
     private const int SW_RESTORE = 9;
 
     [DllImport("user32.dll", CharSet = CharSet.Auto)]
@@ -26,8 +26,8 @@ internal static class Program
         using var singleInstanceMutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out bool isFirstInstance);
         if (!isFirstInstance)
         {
-            // Another Samuel Captura instance is already running — surface it instead of starting a second one.
-            var existing = FindWindow(null, "Samuel Captura");
+            // Another SnapTool is already running — surface it instead of starting a second one.
+            var existing = FindWindow(null, "SnapTool");
             if (existing != IntPtr.Zero)
             {
                 ShowWindow(existing, SW_RESTORE);

@@ -6,10 +6,10 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
-using SnapTool.Core;
-using SnapTool.Rendering;
+using Samuel Captura.Core;
+using Samuel Captura.Rendering;
 
-namespace SnapTool.Forms;
+namespace Samuel Captura.Forms;
 
 internal sealed class EditorForm : Form
 {
@@ -110,7 +110,7 @@ internal sealed class EditorForm : Form
         _baseImage = EnsureArgb(baseImage);
         _savePath = savePath;
         _toolbarEdge = AppSettings.Load().DefaultToolbarPosition;
-        Text = "SnapTool - Capture";
+        Text = "Samuel Captura - Capture";
         StartPosition = FormStartPosition.CenterScreen;
         Icon = TrayIcons.AppIcon;
         BackColor = Theme.ContentBg;
@@ -1892,7 +1892,7 @@ internal sealed class EditorForm : Form
         using var dlg = new SaveFileDialog
         {
             Filter = "PNG Image|*.png|JPEG Image|*.jpg",
-            FileName = Path.GetFileName(_savePath) ?? $"SnapTool_{DateTime.Now:yyyyMMdd_HHmmss}.png"
+            FileName = Path.GetFileName(_savePath) ?? $"SamuelCaptura_{DateTime.Now:yyyyMMdd_HHmmss}.png"
         };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
 

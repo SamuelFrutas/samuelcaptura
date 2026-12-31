@@ -1,10 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <AssemblyName>SamuelCaptura</AssemblyName>
-    <Product>Samuel Captura</Product>
-    <Company>Samuel Marvila</Company>
-    <Description>Captura de tela e anotação para Windows.</Description>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>

@@ -1,3 +1,3 @@
 @echo off
 cd /d "%~dp0"
-start "" "bin\SnapTool.exe"
+start "" "bin\SamuelCaptura.exe"
