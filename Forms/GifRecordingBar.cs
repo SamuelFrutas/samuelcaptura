@@ -61,11 +61,11 @@ internal sealed class GifRecordingBar : Form
         };
         Controls.Add(_timeLabel);
 
-        _pauseBtn = BuildPill("Pause", Color.FromArgb(210, 148, 96, 0));
+        _pauseBtn = BuildPill("Pausar", Color.FromArgb(210, 148, 96, 0));
         _pauseBtn.Click += (_, _) => PauseToggleRequested?.Invoke();
         Controls.Add(_pauseBtn);
 
-        var stopBtn = BuildPill("Stop", Color.FromArgb(210, 60, 24, 24));
+        var stopBtn = BuildPill("Parar", Color.FromArgb(210, 60, 24, 24));
         stopBtn.Click += (_, _) => StopRequested?.Invoke();
         Controls.Add(stopBtn);
 
@@ -97,7 +97,7 @@ internal sealed class GifRecordingBar : Form
     public void SetPaused(bool paused)
     {
         _paused = paused;
-        _pauseBtn.Tag = paused ? "Resume" : "Pause";
+        _pauseBtn.Tag = paused ? "Retomar" : "Pausar";
         _pauseBtn.Invalidate();
         Invalidate();
     }
