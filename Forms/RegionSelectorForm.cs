@@ -99,8 +99,8 @@ internal sealed class RegionSelectorForm : Form
 
         using var hint = new SolidBrush(Color.FromArgb(220, 255, 255, 255));
         var hintText = _manualDragging
-            ? "Drag to select a custom area  •  Esc to cancel"
-            : "Click to capture the highlighted area  •  Drag for a custom area  •  ↑/↓ to widen/narrow  •  Esc to cancel";
+            ? "Arraste para selecionar uma área personalizada  •  Esc para cancelar"
+            : "Clique para capturar a área destacada  •  Arraste para selecionar uma área personalizada  •  ↑/↓ para aumentar/reduzir  •  Esc para cancelar";
         e.Graphics.DrawString(hintText, Font, hint, 12, 12);
     }
 
