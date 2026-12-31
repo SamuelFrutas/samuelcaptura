@@ -6,6 +6,10 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SamuelCaptura</AssemblyName>
+    <Product>Samuel Captura</Product>
+    <Company>Samuel Marvila</Company>
+    <Description>Captura de tela e anotação para Windows.</Description>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
     <OutputPath>bin\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
