@@ -80,9 +80,9 @@ internal sealed class ThemedMessageBoxForm : Form
         var dialogButtons = new List<Button>();
         if (buttons == ThemedMessageBoxButtons.YesNo)
         {
-            var no = BuildButton("No", accent: false);
+            var no = BuildButton("Não", accent: false);
             no.DialogResult = DialogResult.No;
-            var yes = BuildButton("Yes", accent: true);
+            var yes = BuildButton("Sim", accent: true);
             yes.DialogResult = DialogResult.Yes;
             dialogButtons.Add(no);
             dialogButtons.Add(yes);
@@ -91,7 +91,7 @@ internal sealed class ThemedMessageBoxForm : Form
         }
         else
         {
-            var ok = BuildButton("OK", accent: true);
+            var ok = BuildButton("Entendi", accent: true);
             ok.DialogResult = DialogResult.OK;
             dialogButtons.Add(ok);
             AcceptButton = ok;
