@@ -6,10 +6,10 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
-using Samuel Captura.Core;
-using Samuel Captura.Rendering;
+using SnapTool.Core;
+using SnapTool.Rendering;
 
-namespace Samuel Captura.Forms;
+namespace SnapTool.Forms;
 
 internal sealed class EditorForm : Form
 {

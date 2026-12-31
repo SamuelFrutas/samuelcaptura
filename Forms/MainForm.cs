@@ -9,11 +9,11 @@ using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
-using Samuel Captura.Capture;
-using Samuel Captura.Core;
-using Samuel Captura.Rendering;
+using SnapTool.Capture;
+using SnapTool.Core;
+using SnapTool.Rendering;
 
-namespace Samuel Captura.Forms;
+namespace SnapTool.Forms;
 
 internal sealed class MainForm : Form
 {
