@@ -22,5 +22,12 @@ $UnLnk.WorkingDirectory = $InstallDir
 $UnLnk.Description = 'Desinstalar Samuel Captura'
 $UnLnk.Save()
 New-Item -Path $UninstallKey -Force | Out-Null
-@{DisplayName='Samuel Captura';DisplayVersion='1.0.0';Publisher='Samuel Marvila';InstallLocation=$InstallDir;DisplayIcon=(Join-Path $InstallDir 'SamuelCaptura.exe');UninstallString=('powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $InstallDir 'Desinstalar.ps1') + '"');NoModify=1;NoRepair=1}.GetEnumerator() | ForEach-Object { Set-ItemProperty -Path $UninstallKey -Name $_.Key -Value $_.Value }
+Set-ItemProperty -Path $UninstallKey -Name DisplayName -Value 'Samuel Captura'
+Set-ItemProperty -Path $UninstallKey -Name DisplayVersion -Value '1.0.0'
+Set-ItemProperty -Path $UninstallKey -Name Publisher -Value 'Samuel Marvila'
+Set-ItemProperty -Path $UninstallKey -Name InstallLocation -Value $InstallDir
+Set-ItemProperty -Path $UninstallKey -Name DisplayIcon -Value (Join-Path $InstallDir 'SamuelCaptura.exe')
+Set-ItemProperty -Path $UninstallKey -Name UninstallString -Value ('powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $InstallDir 'Desinstalar.ps1') + '"')
+New-ItemProperty -Path $UninstallKey -Name NoModify -Value 1 -PropertyType DWord -Force | Out-Null
+New-ItemProperty -Path $UninstallKey -Name NoRepair -Value 1 -PropertyType DWord -Force | Out-Null
 Write-Host 'Samuel Captura instalado com sucesso.' -ForegroundColor Green
