@@ -177,8 +177,8 @@ internal sealed class MainForm : Form
         settings.DropDownItems.Add("Open Settings", null, (_, _) => ShowSection(_settingsPanel, null));
 
         var help = new ToolStripMenuItem("Help") { ForeColor = TerminalTheme.TextPrimary };
-        help.DropDownItems.Add("About Samuel Captura", null, (_, _) =>
-            ThemedMessageBox.Show(this, "Samuel Captura\nA simple screenshot capture and annotation tool.", "About", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Info));
+        help.DropDownItems.Add("Sobre o Samuel Captura", null, (_, _) =>
+            ThemedMessageBox.Show(this, "Samuel Captura\nAplicativo para capturar a tela e adicionar anotações.", "About", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Info));
 
         foreach (var top in new[] { file, capture, settings, help })
         {
@@ -748,7 +748,7 @@ internal sealed class MainForm : Form
             }
             catch (Exception ex)
             {
-                ThemedMessageBox.Show(this, $"Couldn't open this file:\n{ex.Message}", "Samuel Captura", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Error);
+                ThemedMessageBox.Show(this, $"Não foi possível abrir este arquivo:\n{ex.Message}", "Samuel Captura", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Error);
             }
         }
 
@@ -1047,7 +1047,7 @@ internal sealed class MainForm : Form
         root.Controls.Add(gifChangeBtn);
         y += 44;
 
-        var hideWhileCapturing = BuildThemedCheckBox("Hide Samuel Captura's window while capturing", _settings.HideWindowWhileCapturing, v =>
+        var hideWhileCapturing = BuildThemedCheckBox("Ocultar a janela do Samuel Captura durante a captura", _settings.HideWindowWhileCapturing, v =>
         {
             _settings.HideWindowWhileCapturing = v;
             _settings.Save();
@@ -1056,7 +1056,7 @@ internal sealed class MainForm : Form
         y += 20;
         var hideWhileCapturingHint = new Label
         {
-            Text = "Uncheck to be able to include Samuel Captura's own window in a capture.",
+            Text = "Desmarque para incluir a própria janela do Samuel Captura na captura.",
             ForeColor = TerminalTheme.TextMuted,
             Font = new Font(MonoFont.FamilyName, 7.8f),
             AutoSize = true,
@@ -1160,7 +1160,7 @@ internal sealed class MainForm : Form
         var root = BuildSectionPanel();
         int y = 16;
 
-        var startWithWindows = BuildThemedCheckBox("Start Samuel Captura with Windows", _settings.StartWithWindows, v =>
+        var startWithWindows = BuildThemedCheckBox("Iniciar Samuel Captura com o Windows", _settings.StartWithWindows, v =>
         {
             _settings.StartWithWindows = v;
             _settings.Save();
@@ -1347,7 +1347,7 @@ internal sealed class MainForm : Form
 
         if (!ok)
         {
-            ThemedMessageBox.Show(this, "That shortcut is already in use by another application. Choose a different one.", "Samuel Captura", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Warning);
+            ThemedMessageBox.Show(this, "Esse atalho já está em uso por outro aplicativo. Escolha outro.", "Samuel Captura", ThemedMessageBoxButtons.OK, ThemedMessageBoxIcon.Warning);
             // re-register the previous combo so the hotkey keeps working
             switch (target)
             {
@@ -1407,7 +1407,7 @@ internal sealed class MainForm : Form
             BackColor = TerminalTheme.Surface1,
             Font = new Font(MonoFont.FamilyName, 9f)
         };
-        menu.Items.Add("Open Samuel Captura", null, (_, _) => { Show(); WindowState = FormWindowState.Normal; Activate(); });
+        menu.Items.Add("Abrir Samuel Captura", null, (_, _) => { Show(); WindowState = FormWindowState.Normal; Activate(); });
         menu.Items.Add("Capture Region", null, (_, _) => CaptureRegion());
         menu.Items.Add("Capture Full Screen", null, (_, _) => CaptureFullScreen());
         menu.Items.Add("Record Region (GIF)", null, (_, _) => RecordGifRegion());
