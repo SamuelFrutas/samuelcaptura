@@ -110,7 +110,7 @@ internal sealed class EditorForm : Form
         _baseImage = EnsureArgb(baseImage);
         _savePath = savePath;
         _toolbarEdge = AppSettings.Load().DefaultToolbarPosition;
-        Text = "Samuel Captura - Capture";
+        Text = "Samuel Captura - Editor";
         StartPosition = FormStartPosition.CenterScreen;
         Icon = TrayIcons.AppIcon;
         BackColor = Theme.ContentBg;
