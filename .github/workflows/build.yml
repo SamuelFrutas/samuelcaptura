@@ -19,9 +19,16 @@ jobs:
         run: dotnet build SnapTool.csproj -c Release
       - name: Publish standalone
         run: dotnet publish SnapTool.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
-      - name: Upload executable
+      - name: Assemble install package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item publish/SamuelCaptura.exe package/
+          Copy-Item Instalar.bat, Desinstalar.bat, Instalar.ps1, Desinstalar.ps1 package/
+          Compress-Archive -Path package/* -DestinationPath Samuel-Captura-Windows-x64.zip -Force
+      - name: Upload install package
         uses: actions/upload-artifact@v4
         with:
           name: Samuel-Captura-Windows-x64
-          path: publish/SamuelCaptura.exe
+          path: Samuel-Captura-Windows-x64.zip
           if-no-files-found: error
